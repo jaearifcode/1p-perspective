@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One-point perspective: SP, PP and room position</title>
+<meta name="claude:search" content="An interactive one-point perspective drawing of a room interior. Drag the station point, picture plane, room and horizon line and see the perspective change. It shows the classic plan-above, perspective-below construction with projection lines.">
+<style>
+:root{--paper:#eef1ec;--sheet:#fbfcf9;--ink:#24302f;--soft:#8b9692;--sp:#c8382c;--pp:#1f62b5;--hl:#a87400;--floor:#dfe3da;--wall:#eceee7;--box:#c9d3cf}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#141a1b;--sheet:#1c2425;--ink:#dfe7e3;--soft:#788683;--sp:#ff7466;--pp:#72aef5;--hl:#e3b04b;--floor:#2b3534;--wall:#253031;--box:#3b4a49}}
+:root[data-theme=dark]{color-scheme:dark;--paper:#141a1b;--sheet:#1c2425;--ink:#dfe7e3;--soft:#788683;--sp:#ff7466;--pp:#72aef5;--hl:#e3b04b;--floor:#2b3534;--wall:#253031;--box:#3b4a49}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:800px;margin:auto;padding:14px}
+h1{font-size:1.4rem;margin:0 0 4px}
+p{margin:4px 0 10px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
+button{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--soft);border-radius:4px;padding:6px 12px;cursor:pointer}
+svg{display:block;width:100%;background:var(--sheet);border:1px solid var(--soft);touch-action:none;user-select:none}
+text{font:15px system-ui,sans-serif;fill:var(--ink)}
+.drag{cursor:grab}
+</style>
+</head>
+<body>
+<main>
+<h1>One-point perspective</h1>
+<p>Drag the <b style="color:var(--sp)">SP</b>, the <b style="color:var(--pp)">PP line</b>, the room, table, door or window in the plan. Drag the <b style="color:var(--hl)">horizon</b> in the view below.</p>
+<div class="bar">
+<label><input type="checkbox" id="lines" checked> Projection lines</label>
+<button id="pin">Pin this view to compare</button>
+<button id="clear">Remove pin</button>
+<button id="reset">Reset</button>
+</div>
+<svg id="s" viewBox="0 0 800 1000" aria-label="Plan above, perspective below"></svg>
+<p id="info" aria-live="polite"></p>
+<p><b>Try this.</b> Pin the view, then change one thing at a time:</p>
+<ul>
+<li>Move only the PP: the picture gets bigger or smaller around the vanishing point, but its shape stays the same.</li>
+<li>Move the SP nearer or farther: the depth and the shape of the picture change.</li>
+<li>Move the SP or the room sideways: you see more of one side wall and less of the other.</li>
+</ul>
+</main>
+<script>
+const W=360,D=240,H=220,GL=930,svg=document.getElementById('s'),lines=document.getElementById('lines');
+const start={sx:400,sy:480,p:310,rx:220,ry:70,e:140,tx:60,ty:60,dr:220,wn:60};
+let S={...start},pin=null,drag=null,last;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const proj=(s,[x,y,z])=>{const k=(s.sy-s.p)/(s.sy-y);return[s.sx+(x-s.sx)*k,GL-s.e+(s.e-z)*k]};
+function clip(s,P){const m=s.sy-12,o=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],A=a[1]<=m,B=b[1]<=m;if(A)o.push(a);if(A!=B){const t=(m-a[1])/(b[1]-a[1]);o.push(a.map((v,j)=>v+(b[j]-v)*t))}});return o}
+const rect=(a,b,c,d)=>[a,b,c,d];
+function faces(s){const x0=s.rx,x1=x0+W,y0=s.ry,y1=y0+D,F=[];
+const add=(pts,fill,seen=true)=>F.push({pts,fill,seen});
+const wx=(x,a,b,z0,z1)=>rect([x,a,z0],[x,b,z0],[x,b,z1],[x,a,z1]);
+const wy=(y,a,b,z0,z1)=>rect([a,y,z0],[b,y,z0],[b,y,z1],[a,y,z1]);
+const fz=(z,a,b,c,d)=>rect([a,c,z],[b,c,z],[b,d,z],[a,d,z]);
+const back=s.sy>y0,left=s.sx>x0,right=s.sx<x1;
+add(fz(0,x0,x1,y0,y1),'var(--floor)');
+for(let i=1;i<6;i++){add([[x0+i*60,y0,0],[x0+i*60,y1,0]],'none')}
+for(let i=1;i<4;i++){add([[x0,y0+i*60,0],[x1,y0+i*60,0]],'none')}
+add(fz(H,x0,x1,y0,y1),'var(--wall)',s.e<H);
+add(wy(y0,x0,x1,0,H),'var(--wall)',back);
+add(wx(x0,y0,y1,0,H),'var(--wall)',left);
+add(wx(x1,y0,y1,0,H),'var(--wall)',right);
+if(back)add(wy(y0,x0+s.dr,x0+s.dr+70,0,170),'var(--box)');
+if(left)add(wx(x0,y0+s.wn,y0+s.wn+100,70,170),'var(--box)');
+const a=x0+s.tx,b=a+100,c=y0+s.ty,d=c+70,h=70;
+if(s.sx<a)add(wx(a,c,d,0,h),'var(--box)');
+if(s.sx>b)add(wx(b,c,d,0,h),'var(--box)');
+if(s.sy>d)add(wy(d,a,b,0,h),'var(--box)');
+if(s.e>h)add(fz(h,a,b,c,d),'var(--box)');
+return F}
+const d=(q,close)=>'M'+q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+(close?'Z':'');
+const line=(x1,y1,x2,y2,c,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" ${extra}/>`;
+const view=s=>faces(s).map(f=>{const c=clip(s,f.pts);return c.length<2?null:{d:d(c.map(p=>proj(s,p)),f.pts.length>2),f}}).filter(Boolean);
+function render(){const s=S,hy=GL-s.e,x0=s.rx,x1=x0+W,y0=s.ry,y1=y0+D;
+let o=`<defs><clipPath id="c"><rect y="540" width="800" height="460"/></clipPath></defs>`;
+o+=`<g class="drag" data-d="room"><rect x="${x0}" y="${y0}" width="${W}" height="${D}" fill="var(--floor)" fill-opacity=".8"/><path d="M${x0} ${y1}V${y0}H${x1}V${y1}" fill="none" stroke="var(--ink)" stroke-width="6"/><text x="${x0+W/2}" y="${y0+215}" text-anchor="middle">Room (drag)</text></g>`;
+const tx=x0+s.tx,ty=y0+s.ty,dx=x0+s.dr,wy0=y0+s.wn;
+o+=`<g class="drag" data-d="table"><rect x="${tx}" y="${ty}" width="100" height="70" fill="var(--box)" stroke="var(--ink)"/><text x="${tx+50}" y="${ty+40}" text-anchor="middle">Table</text></g>`;
+o+=`<g class="drag" data-d="door">${line(dx,y0,dx+70,y0,'transparent','stroke-width="30"')}${line(dx,y0,dx+70,y0,'var(--hl)','stroke-width="10"')}<text x="${dx+35}" y="${y0+22}" text-anchor="middle">Door</text></g>`;
+o+=`<g class="drag" data-d="win">${line(x0,wy0,x0,wy0+100,'transparent','stroke-width="30"')}${line(x0,wy0,x0,wy0+100,'var(--pp)','stroke-width="10"')}<text x="${x0+12}" y="${wy0+55}">Window</text></g>`;
+const corners=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]];
+if(lines.checked)corners.forEach(([x,y])=>{if(y>s.sy-12)return;const X=proj(s,[x,y,0])[0],far=y<s.p;
+o+=line(s.sx,s.sy,far?x:X,far?y:s.p,'var(--sp)','stroke-opacity=".6"')+`<circle cx="${X}" cy="${s.p}" r="3.5" fill="var(--pp)"/>`+line(X,s.p,X,Math.max(proj(s,[x,y,0])[1],proj(s,[x,y,H])[1]),'var(--pp)','stroke-opacity=".55" stroke-dasharray="4 4"')});
+o+=line(0,540,800,540,'var(--soft)')+`<text x="12" y="24">Plan</text><text x="12" y="564">Perspective</text>`;
+o+=`<g clip-path="url(#c)">`;
+view(s).forEach(({d,f})=>o+=`<path d="${d}" fill="${f.seen?f.fill:'none'}" fill-opacity=".85" stroke="${f.seen?'var(--ink)':'var(--soft)'}" stroke-width="${f.fill=='none'?.6:1.6}" ${f.seen?'':'stroke-dasharray="3 6"'}/>`);
+if(lines.checked)corners.forEach(([x,y])=>[0,H].forEach(z=>{if(y<=s.sy-12){const q=proj(s,[x,y,z]);o+=line(s.sx,hy,q[0],q[1],'var(--hl)','stroke-opacity=".7" stroke-dasharray="2 4"')}}));
+if(pin)view(pin).forEach(({d,f})=>{if(f.seen&&f.fill!='none')o+=`<path d="${d}" fill="none" stroke="var(--sp)" stroke-width="1.5" stroke-dasharray="8 4"/>`});
+o+=`</g>`+line(0,GL,800,GL,'var(--soft)')+`<text x="788" y="${GL+18}" text-anchor="end">GL</text>`;
+o+=`<g class="drag" data-d="hl">${line(0,hy,800,hy,'transparent','stroke-width="30"')}${line(0,hy,800,hy,'var(--hl)','stroke-width="2"')}<text x="788" y="${hy-7}" text-anchor="end">HL (drag)</text><circle cx="${s.sx}" cy="${hy}" r="6" fill="var(--hl)"/><text x="${s.sx+10}" y="${hy-7}">VP</text></g>`;
+o+=`<g class="drag" data-d="pp">${line(0,s.p,800,s.p,'transparent','stroke-width="28"')}${line(0,s.p,800,s.p,'var(--pp)','stroke-width="2.5"')}<rect x="712" y="${s.p-13}" width="80" height="26" rx="4" fill="var(--pp)"/><text x="752" y="${s.p+5}" text-anchor="middle" style="fill:var(--sheet)">PP ↕</text></g>`;
+if(pin)o+=`<circle cx="${pin.sx}" cy="${pin.sy}" r="10" fill="none" stroke="var(--sp)" stroke-dasharray="3 3"/>`+line(0,pin.p,800,pin.p,'var(--sp)','stroke-dasharray="8 6"')+`<rect x="${pin.rx}" y="${pin.ry}" width="${W}" height="${D}" fill="none" stroke="var(--sp)" stroke-dasharray="8 6"/>`;
+o+=`<g class="drag" data-d="sp"><circle cx="${s.sx}" cy="${s.sy}" r="24" fill="transparent"/><circle cx="${s.sx}" cy="${s.sy}" r="10" fill="var(--sp)"/><text x="${s.sx+16}" y="${s.sy+5}">SP (drag)</text></g>`;
+svg.innerHTML=o;
+document.getElementById('info').textContent=`SP to PP: ${Math.round(s.sy-s.p)}. SP to back wall: ${Math.round(s.sy-s.ry)}. Eye height: ${Math.round(s.e)} (room height ${H}).`+(pin?' Red dashed lines show the pinned view.':'')}
+const pt=ev=>{const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]};
+svg.onpointerdown=ev=>{const g=ev.target.closest('[data-d]');if(!g)return;drag=g.dataset.d;last=pt(ev);svg.setPointerCapture(ev.pointerId)};
+svg.onpointermove=ev=>{if(!drag)return;const q=pt(ev),dx=q[0]-last[0],dy=q[1]-last[1];last=q;const s=S;
+if(drag=='sp'){s.sx=clamp(s.sx+dx,20,780);s.sy=clamp(s.sy+dy,s.p+40,985)}
+if(drag=='pp')s.p=clamp(s.p+dy,30,Math.min(525,s.sy-40));
+if(drag=='table'){s.tx=clamp(s.tx+dx,0,W-100);s.ty=clamp(s.ty+dy,0,D-70)}
+if(drag=='door')s.dr=clamp(s.dr+dx,0,W-70);
+if(drag=='win')s.wn=clamp(s.wn+dy,0,D-100);
+if(drag=='room'){s.rx=clamp(s.rx+dx,10,430);s.ry=clamp(s.ry+dy,30,270)}
+if(drag=='hl')s.e=clamp(s.e-dy,20,330);
+render()};
+svg.onpointerup=svg.onpointercancel=()=>drag=null;
+lines.onchange=render;
+document.getElementById('pin').onclick=()=>{pin={...S};render()};
+document.getElementById('clear').onclick=()=>{pin=null;render()};
+document.getElementById('reset').onclick=()=>{S={...start};pin=null;render()};
+render();
+</script>
+</body>
+</html>
