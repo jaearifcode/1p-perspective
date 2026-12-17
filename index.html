@@ -5,28 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>One-point perspective: SP, PP and room position</title>
 <meta name="claude:search" content="An interactive one-point perspective drawing of a room interior. Drag the station point, picture plane, room and horizon line and see the perspective change. It shows the classic plan-above, perspective-below construction with projection lines.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap">
 <style>
 :root{--paper:#eef1ec;--sheet:#fbfcf9;--ink:#24302f;--soft:#8b9692;--sp:#c8382c;--pp:#1f62b5;--hl:#a87400;--floor:#dfe3da;--wall:#eceee7;--box:#c9d3cf}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#141a1b;--sheet:#1c2425;--ink:#dfe7e3;--soft:#788683;--sp:#ff7466;--pp:#72aef5;--hl:#e3b04b;--floor:#2b3534;--wall:#253031;--box:#3b4a49}}
 :root[data-theme=dark]{color-scheme:dark;--paper:#141a1b;--sheet:#1c2425;--ink:#dfe7e3;--soft:#788683;--sp:#ff7466;--pp:#72aef5;--hl:#e3b04b;--floor:#2b3534;--wall:#253031;--box:#3b4a49}
 :root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Poppins,'Century Gothic',sans-serif}
 main{max-width:800px;margin:auto;padding:14px}
 h1{font-size:1.4rem;margin:0 0 4px}
 p{margin:4px 0 10px}
 .bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
 button{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--soft);border-radius:4px;padding:6px 12px;cursor:pointer}
 svg{display:block;width:100%;background:var(--sheet);border:1px solid var(--soft);touch-action:none;user-select:none}
-text{font:15px system-ui,sans-serif;fill:var(--ink)}
+text{font:300 13px Poppins,'Century Gothic',sans-serif;fill:var(--ink)}
 .drag{cursor:grab}
 </style>
 </head>
 <body>
 <main>
 <h1>One-point perspective</h1>
-<p>Drag the <b style="color:var(--sp)">SP</b>, the <b style="color:var(--pp)">PP line</b>, the room, table, door or window in the plan. Drag the <b style="color:var(--hl)">horizon</b> in the view below.</p>
+<p>Drag the <b style="color:var(--sp)">SP</b>, the <b style="color:var(--pp)">PP line</b>, the room, table, door, window or person in the plan. Drag the <b style="color:var(--hl)">horizon</b> in the view below.</p>
 <div class="bar">
-<label><input type="checkbox" id="lines" checked> Projection lines</label>
+<label><input type="checkbox" id="major" checked> Major lines</label>
+<label><input type="checkbox" id="minor"> Minor lines</label>
 <button id="pin">Pin this view to compare</button>
 <button id="clear">Remove pin</button>
 <button id="reset">Reset</button>
@@ -41,8 +43,9 @@ text{font:15px system-ui,sans-serif;fill:var(--ink)}
 </ul>
 </main>
 <script>
-const W=360,D=240,H=220,GL=930,svg=document.getElementById('s'),lines=document.getElementById('lines');
-const start={sx:400,sy:480,p:310,rx:220,ry:70,e:140,tx:60,ty:60,dr:220,wn:60};
+const W=360,D=240,H=220,GL=930,svg=document.getElementById('s'),major=document.getElementById('major'),minor=document.getElementById('minor');
+const start={sx:400,sy:480,p:310,rx:220,ry:70,e:140,tx:60,ty:60,dr:220,wn:60,mx:260,my:150};
+const MAN=[[-.1,0],[-.03,0],[0,.42],[.03,0],[.1,0],[.09,.47],[.11,.5],[.15,.48],[.12,.78],[.08,.82],[.025,.84],[.025,.87],[.06,.9],[.06,.96],[.03,1],[-.03,1],[-.06,.96],[-.06,.9],[-.025,.87],[-.025,.84],[-.08,.82],[-.12,.78],[-.15,.48],[-.11,.5],[-.09,.47]];
 let S={...start},pin=null,drag=null,last;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const proj=(s,[x,y,z])=>{const k=(s.sy-s.p)/(s.sy-y);return[s.sx+(x-s.sx)*k,GL-s.e+(s.e-z)*k]};
@@ -64,29 +67,42 @@ add(wx(x1,y0,y1,0,H),'var(--wall)',right);
 if(back)add(wy(y0,x0+s.dr,x0+s.dr+70,0,170),'var(--box)');
 if(left)add(wx(x0,y0+s.wn,y0+s.wn+100,70,170),'var(--box)');
 const a=x0+s.tx,b=a+100,c=y0+s.ty,d=c+70,h=70;
+const mh=s.e/.93,man=()=>add(MAN.map(([u,v])=>[x0+s.mx+u*mh,y0+s.my,v*mh]),'var(--ink)',y0+s.my<=s.sy-12),behind=s.my<s.ty+35;
+if(behind)man();
 if(s.sx<a)add(wx(a,c,d,0,h),'var(--box)');
 if(s.sx>b)add(wx(b,c,d,0,h),'var(--box)');
 if(s.sy>d)add(wy(d,a,b,0,h),'var(--box)');
 if(s.e>h)add(fz(h,a,b,c,d),'var(--box)');
-return F}
+if(!behind)man();
+return F.filter(f=>f.seen||f.fill!='var(--ink)')}
 const d=(q,close)=>'M'+q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+(close?'Z':'');
 const line=(x1,y1,x2,y2,c,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" ${extra}/>`;
 const view=s=>faces(s).map(f=>{const c=clip(s,f.pts);return c.length<2?null:{d:d(c.map(p=>proj(s,p)),f.pts.length>2),f}}).filter(Boolean);
 function render(){const s=S,hy=GL-s.e,x0=s.rx,x1=x0+W,y0=s.ry,y1=y0+D;
 let o=`<defs><clipPath id="c"><rect y="540" width="800" height="460"/></clipPath></defs>`;
-o+=`<g class="drag" data-d="room"><rect x="${x0}" y="${y0}" width="${W}" height="${D}" fill="var(--floor)" fill-opacity=".8"/><path d="M${x0} ${y1}V${y0}H${x1}V${y1}" fill="none" stroke="var(--ink)" stroke-width="6"/><text x="${x0+W/2}" y="${y0+215}" text-anchor="middle">Room (drag)</text></g>`;
+const box=(x,y,w,h,f,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${extra}/>`,ink='stroke="var(--ink)" stroke-width="1.2"';
+let tiles='';for(let i=60;i<W;i+=60)tiles+=line(x0+i,y0,x0+i,y1,'var(--soft)','stroke-width=".5"');for(let i=60;i<D;i+=60)tiles+=line(x0,y0+i,x1,y0+i,'var(--soft)','stroke-width=".5"');
+o+=`<g class="drag" data-d="room">${box(x0,y0,W,D,'var(--sheet)')}${tiles}${box(x0-12,y0-12,W+24,12,'var(--ink)')}${box(x0-12,y0,12,D,'var(--ink)')}${box(x1,y0,12,D,'var(--ink)')}<text x="${x0+W/2}" y="${y0+215}" text-anchor="middle">Room</text></g>`;
 const tx=x0+s.tx,ty=y0+s.ty,dx=x0+s.dr,wy0=y0+s.wn;
-o+=`<g class="drag" data-d="table"><rect x="${tx}" y="${ty}" width="100" height="70" fill="var(--box)" stroke="var(--ink)"/><text x="${tx+50}" y="${ty+40}" text-anchor="middle">Table</text></g>`;
-o+=`<g class="drag" data-d="door">${line(dx,y0,dx+70,y0,'transparent','stroke-width="30"')}${line(dx,y0,dx+70,y0,'var(--hl)','stroke-width="10"')}<text x="${dx+35}" y="${y0+22}" text-anchor="middle">Door</text></g>`;
-o+=`<g class="drag" data-d="win">${line(x0,wy0,x0,wy0+100,'transparent','stroke-width="30"')}${line(x0,wy0,x0,wy0+100,'var(--pp)','stroke-width="10"')}<text x="${x0+12}" y="${wy0+55}">Window</text></g>`;
+o+=`<g class="drag" data-d="table"><rect x="${tx}" y="${ty}" width="100" height="70" fill="var(--box)" stroke="var(--ink)"/>${box(tx+5,ty+5,90,60,'none',ink)}<text x="${tx+50}" y="${ty+40}" text-anchor="middle">Table</text></g>`;
+o+=`<g class="drag" data-d="door">${line(dx,y0,dx+70,y0,'transparent','stroke-width="30"')}${box(dx,y0-13,70,14,'var(--sheet)')}${box(dx,y0-12,5,12,'var(--sheet)',ink)}${box(dx+65,y0-12,5,12,'var(--sheet)',ink)}${box(dx+5,y0,4,60,'var(--sheet)',ink)}<path d="M${dx+5} ${y0+60}A60 60 0 0 0 ${dx+65} ${y0}" fill="none" ${ink}/></g>`;
+o+=`<g class="drag" data-d="win">${line(x0,wy0,x0,wy0+100,'transparent','stroke-width="30"')}${box(x0-12,wy0,12,100,'var(--sheet)',ink)}${box(x0-12,wy0,12,5,'none',ink)}${box(x0-12,wy0+95,12,5,'none',ink)}${line(x0-8,wy0+5,x0-8,wy0+95,'var(--ink)')}${line(x0-4,wy0+5,x0-4,wy0+95,'var(--ink)')}</g>`;
+o+=`<g class="drag" data-d="man" transform="translate(${x0+s.mx} ${y0+s.my})"><circle r="24" fill="transparent"/><ellipse rx="20" ry="10" fill="var(--box)" ${ink}/><circle r="9" fill="var(--sheet)" ${ink}/></g>`;
 const corners=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]];
-if(lines.checked)corners.forEach(([x,y])=>{if(y>s.sy-12)return;const X=proj(s,[x,y,0])[0],far=y<s.p;
+if(major.checked)corners.forEach(([x,y])=>{if(y>s.sy-12)return;const X=proj(s,[x,y,0])[0],far=y<s.p;
 o+=line(s.sx,s.sy,far?x:X,far?y:s.p,'var(--sp)','stroke-opacity=".6"')+`<circle cx="${X}" cy="${s.p}" r="3.5" fill="var(--pp)"/>`+line(X,s.p,X,Math.max(proj(s,[x,y,0])[1],proj(s,[x,y,H])[1]),'var(--pp)','stroke-opacity=".55" stroke-dasharray="4 4"')});
+if(minor.checked){const P=[[0,0],[100,0],[0,70],[100,70]].map(([i,j])=>[x0+s.tx+i,y0+s.ty+j,[0,70]]);
+P.push([x0+s.dr,y0,[0,170]],[x0+s.dr+70,y0,[0,170]],[x0,y0+s.wn,[70,170]],[x0,y0+s.wn+100,[70,170]]);
+P.forEach(([x,y,zs])=>{if(y>s.sy-12)return;const X=proj(s,[x,y,0])[0],far=y<s.p;
+o+=line(s.sx,s.sy,far?x:X,far?y:s.p,'var(--sp)','stroke-opacity=".35" stroke-width=".8"')+`<circle cx="${X}" cy="${s.p}" r="2" fill="var(--pp)"/>`+line(X,s.p,X,Math.max(...zs.map(z=>proj(s,[x,y,z])[1])),'var(--pp)','stroke-opacity=".45" stroke-width=".8"')});
+[x0,x1].forEach(x=>o+=`<circle cx="${x}" cy="${s.p}" r="5" fill="var(--pp)"/>`+line(x,s.p,x,GL,'var(--pp)','stroke-width="1.2"'))}
 o+=line(0,540,800,540,'var(--soft)')+`<text x="12" y="24">Plan</text><text x="12" y="564">Perspective</text>`;
 o+=`<g clip-path="url(#c)">`;
 view(s).forEach(({d,f})=>o+=`<path d="${d}" fill="${f.seen?f.fill:'none'}" fill-opacity=".85" stroke="${f.seen?'var(--ink)':'var(--soft)'}" stroke-width="${f.fill=='none'?.6:1.6}" ${f.seen?'':'stroke-dasharray="3 6"'}/>`);
-if(lines.checked)corners.forEach(([x,y])=>[0,H].forEach(z=>{if(y<=s.sy-12){const q=proj(s,[x,y,z]);o+=line(s.sx,hy,q[0],q[1],'var(--hl)','stroke-opacity=".7" stroke-dasharray="2 4"')}}));
+if(major.checked)corners.forEach(([x,y])=>[0,H].forEach(z=>{if(y<=s.sy-12){const q=proj(s,[x,y,z]);o+=line(s.sx,hy,q[0],q[1],'var(--hl)','stroke-opacity=".7" stroke-dasharray="2 4"')}}));
 if(pin)view(pin).forEach(({d,f})=>{if(f.seen&&f.fill!='none')o+=`<path d="${d}" fill="none" stroke="var(--sp)" stroke-width="1.5" stroke-dasharray="8 4"/>`});
+if(minor.checked){o+=`<rect x="${x0}" y="${GL-H}" width="${W}" height="${H}" fill="none" stroke="var(--pp)" stroke-width="2.5" ${s.p<y0||s.p>y1?'stroke-dasharray="9 5"':''}/><text x="${x0+W/2}" y="${GL-H-7}" text-anchor="middle" style="fill:var(--pp)">Section at PP (same scale as plan)</text>`;
+[70,170].forEach(z=>{const q=proj(s,[x0,Math.min(y0+s.wn,s.sy-12),z]);o+=line(x0,GL-z,q[0],q[1],'var(--pp)','stroke-dasharray="2 3"')+line(x0-8,GL-z,x0+8,GL-z,'var(--pp)','stroke-width="2"')+`<text x="${x0-12}" y="${GL-z+4}" text-anchor="end">${z}</text>`})}
 o+=`</g>`+line(0,GL,800,GL,'var(--soft)')+`<text x="788" y="${GL+18}" text-anchor="end">GL</text>`;
 o+=`<g class="drag" data-d="hl">${line(0,hy,800,hy,'transparent','stroke-width="30"')}${line(0,hy,800,hy,'var(--hl)','stroke-width="2"')}<text x="788" y="${hy-7}" text-anchor="end">HL (drag)</text><circle cx="${s.sx}" cy="${hy}" r="6" fill="var(--hl)"/><text x="${s.sx+10}" y="${hy-7}">VP</text></g>`;
 o+=`<g class="drag" data-d="pp">${line(0,s.p,800,s.p,'transparent','stroke-width="28"')}${line(0,s.p,800,s.p,'var(--pp)','stroke-width="2.5"')}<rect x="712" y="${s.p-13}" width="80" height="26" rx="4" fill="var(--pp)"/><text x="752" y="${s.p+5}" text-anchor="middle" style="fill:var(--sheet)">PP ↕</text></g>`;
@@ -102,11 +118,12 @@ if(drag=='pp')s.p=clamp(s.p+dy,30,Math.min(525,s.sy-40));
 if(drag=='table'){s.tx=clamp(s.tx+dx,0,W-100);s.ty=clamp(s.ty+dy,0,D-70)}
 if(drag=='door')s.dr=clamp(s.dr+dx,0,W-70);
 if(drag=='win')s.wn=clamp(s.wn+dy,0,D-100);
-if(drag=='room'){s.rx=clamp(s.rx+dx,10,430);s.ry=clamp(s.ry+dy,30,270)}
+if(drag=='man'){s.mx=clamp(s.mx+dx,20,W-20);s.my=clamp(s.my+dy,12,D-10)}
+if(drag=='room'){s.rx=clamp(s.rx+dx,14,426);s.ry=clamp(s.ry+dy,30,270)}
 if(drag=='hl')s.e=clamp(s.e-dy,20,330);
 render()};
 svg.onpointerup=svg.onpointercancel=()=>drag=null;
-lines.onchange=render;
+major.onchange=minor.onchange=render;
 document.getElementById('pin').onclick=()=>{pin={...S};render()};
 document.getElementById('clear').onclick=()=>{pin=null;render()};
 document.getElementById('reset').onclick=()=>{S={...start};pin=null;render()};
