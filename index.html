@@ -28,7 +28,7 @@ button+button{margin-top:8px}
 button:focus-visible{outline:3px solid var(--pp);outline-offset:2px}
 header p.by{margin:0 0 8px;color:var(--ink);font-weight:400}
 header a{color:var(--pp);font-weight:400}header a:focus-visible{outline:3px solid var(--pp);outline-offset:2px}
-.row{display:flex;gap:8px}.row button+button{margin-top:0}.row button{justify-content:center}
+.row{display:flex;gap:6px}.row button+button{margin-top:0}.row button{justify-content:center;flex:1;min-width:0;padding:8px 4px;font-size:13px;white-space:nowrap}
 .hint{margin:8px 0 0;color:var(--mute);font-size:13px}
 .wrap{position:relative}.wrap.collapsed{grid-template-columns:1fr}.wrap.collapsed aside{display:none}
 .fab{position:sticky;justify-self:start;top:calc(10px + env(safe-area-inset-top,0px));width:auto;background:var(--plan);border-color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:50;animation:pop .22s ease-out}
@@ -36,6 +36,8 @@ header a{color:var(--pp);font-weight:400}header a:focus-visible{outline:3px soli
 @media (prefers-reduced-motion:reduce){.fab{animation:none}}
 @media (max-width:880px){.fab{position:static;order:3;width:100%;box-shadow:none}}
 [hidden]{display:none!important}
+.lg{margin:0;padding:0;list-style:none;font-size:13px}.lg li{margin:0 0 9px;color:var(--mute)}
+.chip{display:inline-block;min-width:38px;text-align:center;border-radius:999px;color:#fff;background:var(--c);font-weight:600;font-size:12px;padding:1px 9px;margin-right:8px}
 .tg::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--c)}
 .tg[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
 .tg[aria-pressed="true"]::before{background:var(--c)}
@@ -59,7 +61,8 @@ text{font:300 13px Poppins,'Century Gothic',sans-serif;fill:var(--ink)}
 <section><h2>Projection lines</h2>
 <button class="tg" id="bmaj" style="--c:var(--sp)" aria-pressed="true">Major lines</button>
 <button class="tg" id="bmin" style="--c:var(--pp)" aria-pressed="false">Minor lines</button></section>
-<section><h2>View</h2><div class="row"><button id="zi">Zoom in</button><button id="zo">Zoom out</button></div><button id="zr">Reset view</button><p class="hint">Scroll to zoom, drag the background to pan, pinch on touch. Drag the Plan or Perspective tab to move that panel up or down. The person's eyes follow the HL only between 1.50 and 1.80 m.</p></section>
+<section><h2>Legend</h2><ul class="lg"><li><span class="chip" style="--c:var(--sp)">SP</span>Station point: the eye of the viewer, in the plan.</li><li><span class="chip" style="--c:var(--pp)">PP</span>Picture plane: the sheet the view is drawn on.</li><li><span class="chip" style="--c:var(--hl)">HL</span>Horizon line: the eye level in the view.</li><li><span class="chip" style="--c:var(--hl)">VP</span>Vanishing point: where the depth lines meet, on the HL.</li></ul></section>
+<section><h2>View</h2><div class="row"><button id="zi">Zoom in</button><button id="zo">Zoom out</button><button id="zr">Reset view</button></div><p class="hint">Scroll to zoom, drag the background to pan, pinch on touch. Drag the Plan or Perspective tab to move that panel up or down. The person's eyes follow the HL only between 1.50 and 1.80 m.</p></section>
 <section><h2>Compare</h2>
 <button id="pin">Pin this view</button><button id="clear">Remove pin</button><button id="reset">Reset all</button></section>
 <section><h2>Readout</h2>
@@ -146,7 +149,7 @@ o+=`<path d="M${x0} ${GL}H${x1}V${GL-H}L${xm} ${GL-R}L${x0} ${GL-H}Z" fill="none
 [90,210,300,400].forEach(z=>{o+=line(x0,GL-z,x0+14,GL-z,'var(--pp)','stroke-width="2"')+`<text x="${x0+18}" y="${GL-z+4}">${z/100}</text>`;if(z<300){const q=proj(s,[x0,Math.min(y0+s.wn,s.sy-12),z]);o+=line(x0,GL-z,q[0],q[1],'var(--pp)','stroke-dasharray="2 3"')}})}
 if(pin)view(pin).forEach(({d,f})=>{if(f.seen&&f.fill!='none')o+=`<path d="${d}" fill="none" stroke="var(--sp)" stroke-width="1.5" stroke-dasharray="8 4"/>`});
 o+=`</g>`+line(0,GL,800,GL,'var(--soft)')+`<text x="788" y="${GL+20}" text-anchor="end">ground line</text>`;
-o+=`<g class="drag" data-d="hl">${line(0,hy,800,hy,'transparent','stroke-width="30"')}${line(0,hy,800,hy,'var(--hl)','stroke-width="2"')}${pill(724,hy,64,'HL','var(--hl)')}<circle cx="${s.sx}" cy="${hy}" r="6" fill="var(--hl)"/></g>`;
+o+=`<g class="drag" data-d="hl">${line(0,hy,800,hy,'transparent','stroke-width="30"')}${line(0,hy,800,hy,'var(--hl)','stroke-width="2"')}${pill(724,hy,64,'HL','var(--hl)')}</g><g class="drag" data-d="vp"><circle cx="${s.sx}" cy="${hy}" r="20" fill="transparent"/><circle cx="${s.sx}" cy="${hy}" r="6" fill="var(--hl)"/>${pill(s.sx-20,hy+24,40,'VP','var(--hl)')}</g>`;
 o+=`<g transform="translate(0 ${py})">`;
 o+=`<g class="drag" data-d="pp">${line(0,s.p,800,s.p,'transparent','stroke-width="28"')}${line(0,s.p,800,s.p,'var(--pp)','stroke-width="2.5"')}${pill(724,s.p,64,'PP','var(--pp)')}</g>`;
 if(pin)o+=`<circle cx="${pin.sx}" cy="${pin.sy}" r="11" fill="none" stroke="var(--sp)" stroke-dasharray="3 3"/>`+line(0,pin.p,800,pin.p,'var(--sp)','stroke-dasharray="8 6"')+`<rect x="${pin.rx}" y="${pin.ry}" width="${W}" height="${D}" fill="none" stroke="var(--sp)" stroke-dasharray="8 6"/>`;
@@ -170,6 +173,7 @@ if(drag=='pan'){const f=vb.w/svg.clientWidth;vb.x-=(ev.clientX-lastC[0])*f;vb.y-
 const q=pt(ev),dx=q[0]-last[0],dy=q[1]-last[1];last=q;const s=S;
 if(drag=='shelfv'){const w=wp(q);if(w&&g0){s.shy=clamp(c0.y+w.y-g0.y,0,D-100);s.shz=clamp(c0.z+w.z-g0.z,90,H-75)}}
 if(drag=='shelf')s.shy=clamp(s.shy+dy,0,D-100);
+if(drag=='vp')s.sx=clamp(s.sx+dx,20,780);
 if(drag=='gp')s.po=clamp(s.po+dy,-400,400);
 if(drag=='gv')s.vo=clamp(s.vo+dy,-460,400);
 if(drag=='sp'){s.sx=clamp(s.sx+dx,20,780);s.sy=clamp(s.sy+dy,s.p+40,1290)}
