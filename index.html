@@ -3,130 +3,195 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>One-point perspective: SP, PP and room position</title>
-<meta name="claude:search" content="An interactive one-point perspective drawing of a room interior. Drag the station point, picture plane, room and horizon line and see the perspective change. It shows the classic plan-above, perspective-below construction with projection lines.">
+<title>One-Point Perspective</title>
+<meta name="claude:search" content="An interactive one-point perspective studio for a gable-roof room with 3 m walls. Drag the station point, picture plane, horizon, room, table, door, window and a person, and watch the perspective change below the plan. It has major and minor projection lines.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap">
 <style>
-:root{--paper:#eef1ec;--sheet:#fbfcf9;--ink:#24302f;--soft:#8b9692;--sp:#c8382c;--pp:#1f62b5;--hl:#a87400;--floor:#dfe3da;--wall:#eceee7;--box:#c9d3cf}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#141a1b;--sheet:#1c2425;--ink:#dfe7e3;--soft:#788683;--sp:#ff7466;--pp:#72aef5;--hl:#e3b04b;--floor:#2b3534;--wall:#253031;--box:#3b4a49}}
-:root[data-theme=dark]{color-scheme:dark;--paper:#141a1b;--sheet:#1c2425;--ink:#dfe7e3;--soft:#788683;--sp:#ff7466;--pp:#72aef5;--hl:#e3b04b;--floor:#2b3534;--wall:#253031;--box:#3b4a49}
-:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 Poppins,'Century Gothic',sans-serif}
-main{max-width:800px;margin:auto;padding:14px}
-h1{font-size:1.4rem;margin:0 0 4px}
-p{margin:4px 0 10px}
-.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}
-button{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--soft);border-radius:4px;padding:6px 12px;cursor:pointer}
-svg{display:block;width:100%;background:var(--sheet);border:1px solid var(--soft);touch-action:none;user-select:none}
+:root{--bg:#e6ebf1;--plan:#fbfcfd;--view:#eef2f7;--ink:#18212f;--mute:#4a5568;--soft:#8c96a8;--sp:#d1226b;--pp:#2459e8;--hl:#0b8f7a;--floor:#dde2ea;--wall:#fafbfd;--roof:#e4e9f8;--box:#a9bad3;--door:#d2b48f;--glass:#cde7f7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#10151d;--plan:#182030;--view:#141b27;--ink:#e4e9f2;--mute:#aab4c5;--soft:#6d7889;--sp:#ff5c9d;--pp:#7ea6ff;--hl:#3fd0b5;--floor:#2a3446;--wall:#202a3b;--roof:#26324a;--box:#4b6285;--door:#8a6c4e;--glass:#2d5570}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#10151d;--plan:#182030;--view:#141b27;--ink:#e4e9f2;--mute:#aab4c5;--soft:#6d7889;--sp:#ff5c9d;--pp:#7ea6ff;--hl:#3fd0b5;--floor:#2a3446;--wall:#202a3b;--roof:#26324a;--box:#4b6285;--door:#8a6c4e;--glass:#2d5570}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 15px/1.55 Poppins,'Century Gothic',sans-serif}
+header,.wrap{max-width:1180px;margin:auto;padding-left:18px;padding-right:18px}
+header{padding-top:22px}
+h1{font:600 clamp(1.6rem,4vw,2.3rem)/1.1 Poppins,sans-serif;letter-spacing:-.025em;margin:0 0 6px}
+header p{margin:0;max-width:62ch;color:var(--mute)}
+.wrap{padding-top:16px;padding-bottom:28px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:880px){.wrap{grid-template-columns:1fr}aside{order:2}}
+
+aside{display:grid;gap:20px}
+h2{font:600 14px/1.2 Poppins,sans-serif;margin:0 0 8px}
+button{font:400 14px Poppins,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--soft);border-radius:999px;min-height:44px;padding:8px 16px;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;text-align:left}
+button+button{margin-top:8px}
+button:focus-visible{outline:3px solid var(--pp);outline-offset:2px}
+header p.by{margin:0 0 8px;color:var(--ink);font-weight:400}
+header a{color:var(--pp);font-weight:400}header a:focus-visible{outline:3px solid var(--pp);outline-offset:2px}
+.row{display:flex;gap:8px}.row button+button{margin-top:0}.row button{justify-content:center}
+.hint{margin:8px 0 0;color:var(--mute);font-size:13px}
+.wrap{position:relative}.wrap.collapsed{grid-template-columns:1fr}.wrap.collapsed aside{display:none}
+.fab{position:sticky;justify-self:start;top:calc(10px + env(safe-area-inset-top,0px));width:auto;background:var(--plan);border-color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:50;animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.fab{animation:none}}
+@media (max-width:880px){.fab{position:static;order:3;width:100%;box-shadow:none}}
+[hidden]{display:none!important}
+.tg::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--c)}
+.tg[aria-pressed="true"]{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.tg[aria-pressed="true"]::before{background:var(--c)}
+dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+#note{margin:0;padding-left:12px;border-left:3px solid var(--sp);color:var(--mute)}
+svg{display:block;width:100%;height:auto;background:var(--plan);border:1px solid var(--soft);border-radius:8px;touch-action:none;user-select:none}
 text{font:300 13px Poppins,'Century Gothic',sans-serif;fill:var(--ink)}
 .drag{cursor:grab}
 </style>
 </head>
 <body>
-<main>
-<h1>One-point perspective</h1>
-<p>Drag the <b style="color:var(--sp)">SP</b>, the <b style="color:var(--pp)">PP line</b>, the room, table, door, window or person in the plan. Drag the <b style="color:var(--hl)">horizon</b> in the view below.</p>
-<div class="bar">
-<label><input type="checkbox" id="major" checked> Major lines</label>
-<label><input type="checkbox" id="minor"> Minor lines</label>
-<button id="pin">Pin this view to compare</button>
-<button id="clear">Remove pin</button>
-<button id="reset">Reset</button>
+<header>
+<h1>One-Point Perspective</h1>
+<p class="by" style="margin-bottom:2px">Prompted by Ar. Jaenal Arifin</p>
+<p class="by"><a href="https://www.jae-arif.com" target="_blank" rel="noopener">www.jae-arif.com</a></p>
+<p>Move the station point, the picture plane and the room in the plan. The view below redraws as you drag.</p>
+</header>
+<div class="wrap">
+<aside id="panel"><button id="hide">‹ Hide settings</button>
+<section><h2>Projection lines</h2>
+<button class="tg" id="bmaj" style="--c:var(--sp)" aria-pressed="true">Major lines</button>
+<button class="tg" id="bmin" style="--c:var(--pp)" aria-pressed="false">Minor lines</button></section>
+<section><h2>View</h2><div class="row"><button id="zi">Zoom in</button><button id="zo">Zoom out</button></div><button id="zr">Reset view</button><p class="hint">Scroll to zoom, drag the background to pan, pinch on touch. Drag the Plan or Perspective tab to move that panel up or down. The person's eyes follow the HL only between 1.50 and 1.80 m.</p></section>
+<section><h2>Compare</h2>
+<button id="pin">Pin this view</button><button id="clear">Remove pin</button><button id="reset">Reset all</button></section>
+<section><h2>Readout</h2>
+<dl><dt>SP to PP</dt><dd id="r1"></dd><dt>SP to back wall</dt><dd id="r2"></dd><dt>Eye height</dt><dd id="r3"></dd><dt>Back wall scale</dt><dd id="r4"></dd></dl></section>
+<p id="note" aria-live="polite"></p>
+</aside>
+<button id="show" class="fab" hidden>› Settings</button>
+<svg id="s" viewBox="0 0 800 1300" aria-label="Plan above, perspective below"></svg>
 </div>
-<svg id="s" viewBox="0 0 800 1000" aria-label="Plan above, perspective below"></svg>
-<p id="info" aria-live="polite"></p>
-<p><b>Try this.</b> Pin the view, then change one thing at a time:</p>
-<ul>
-<li>Move only the PP: the picture gets bigger or smaller around the vanishing point, but its shape stays the same.</li>
-<li>Move the SP nearer or farther: the depth and the shape of the picture change.</li>
-<li>Move the SP or the room sideways: you see more of one side wall and less of the other.</li>
-</ul>
-</main>
 <script>
-const W=360,D=240,H=220,GL=930,svg=document.getElementById('s'),major=document.getElementById('major'),minor=document.getElementById('minor');
-const start={sx:400,sy:480,p:310,rx:220,ry:70,e:140,tx:60,ty:60,dr:220,wn:60,mx:260,my:150};
-const MAN=[[-.1,0],[-.03,0],[0,.42],[.03,0],[.1,0],[.09,.47],[.11,.5],[.15,.48],[.12,.78],[.08,.82],[.025,.84],[.025,.87],[.06,.9],[.06,.96],[.03,1],[-.03,1],[-.06,.96],[-.06,.9],[-.025,.87],[-.025,.84],[-.08,.82],[-.12,.78],[-.15,.48],[-.11,.5],[-.09,.47]];
+const W=400,D=300,H=300,R=400,DV=500,svg=document.getElementById('s');let GL=1140;
+const major={checked:true},minor={checked:false};
+const start={sx:300,sy:480,p:360,rx:200,ry:60,e:150,tx:50,ty:50,dr:150,wn:100,mx:300,my:200,shy:80,shz:150,po:0,vo:0};
 let S={...start},pin=null,drag=null,last;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const proj=(s,[x,y,z])=>{const k=(s.sy-s.p)/(s.sy-y);return[s.sx+(x-s.sx)*k,GL-s.e+(s.e-z)*k]};
 function clip(s,P){const m=s.sy-12,o=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],A=a[1]<=m,B=b[1]<=m;if(A)o.push(a);if(A!=B){const t=(m-a[1])/(b[1]-a[1]);o.push(a.map((v,j)=>v+(b[j]-v)*t))}});return o}
-const rect=(a,b,c,d)=>[a,b,c,d];
-function faces(s){const x0=s.rx,x1=x0+W,y0=s.ry,y1=y0+D,F=[];
-const add=(pts,fill,seen=true)=>F.push({pts,fill,seen});
-const wx=(x,a,b,z0,z1)=>rect([x,a,z0],[x,b,z0],[x,b,z1],[x,a,z1]);
-const wy=(y,a,b,z0,z1)=>rect([a,y,z0],[b,y,z0],[b,y,z1],[a,y,z1]);
-const fz=(z,a,b,c,d)=>rect([a,c,z],[b,c,z],[b,d,z],[a,d,z]);
+const MAN=[[0,.47],[-.012,.25],[-.016,.04],[-.016,0],[-.1,0],[-.1,.02],[-.072,.07],[-.085,.27],[-.1,.5],[-.145,.47],[-.158,.5],[-.158,.6],[-.15,.7],[-.148,.77],[-.125,.83],[-.05,.855],[-.035,.865],[-.052,.9],[-.054,.945],[-.036,.985],[0,1],[.036,.985],[.054,.945],[.052,.9],[.035,.865],[.05,.855],[.125,.83],[.148,.77],[.15,.7],[.158,.6],[.158,.5],[.145,.47],[.1,.5],[.085,.27],[.072,.07],[.1,.02],[.1,0],[.016,0],[.016,.04],[.012,.25]];
+function faces(s){const x0=s.rx,x1=x0+W,xm=x0+W/2,y0=s.ry,y1=y0+D,F=[];
+const add=(pts,fill,seen=true,tag)=>F.push({pts,fill,seen,tag});
+const wx=(x,a,b,z0,z1)=>[[x,a,z0],[x,b,z0],[x,b,z1],[x,a,z1]];
+const wy=(y,a,b,z0,z1)=>[[a,y,z0],[b,y,z0],[b,y,z1],[a,y,z1]];
+const fz=(z,a,b,c,d)=>[[a,c,z],[b,c,z],[b,d,z],[a,d,z]];
 const back=s.sy>y0,left=s.sx>x0,right=s.sx<x1;
 add(fz(0,x0,x1,y0,y1),'var(--floor)');
-for(let i=1;i<6;i++){add([[x0+i*60,y0,0],[x0+i*60,y1,0]],'none')}
-for(let i=1;i<4;i++){add([[x0,y0+i*60,0],[x1,y0+i*60,0]],'none')}
-add(fz(H,x0,x1,y0,y1),'var(--wall)',s.e<H);
-add(wy(y0,x0,x1,0,H),'var(--wall)',back);
+for(let i=1;i<4;i++)add([[x0+i*100,y0,0],[x0+i*100,y1,0]],'none');
+for(let i=1;i<3;i++)add([[x0,y0+i*100,0],[x1,y0+i*100,0]],'none');
+add([[x0,y0,H],[xm,y0,R],[xm,y1,R],[x0,y1,H]],'var(--roof)',s.e<H+.5*(s.sx-x0));
+add([[x1,y0,H],[xm,y0,R],[xm,y1,R],[x1,y1,H]],'var(--roof)',s.e<H+.5*(x1-s.sx));
+add([[x0,y0,0],[x1,y0,0],[x1,y0,H],[xm,y0,R],[x0,y0,H]],'var(--wall)',back);
 add(wx(x0,y0,y1,0,H),'var(--wall)',left);
 add(wx(x1,y0,y1,0,H),'var(--wall)',right);
-if(back)add(wy(y0,x0+s.dr,x0+s.dr+70,0,170),'var(--box)');
-if(left)add(wx(x0,y0+s.wn,y0+s.wn+100,70,170),'var(--box)');
-const a=x0+s.tx,b=a+100,c=y0+s.ty,d=c+70,h=70;
-const mh=s.e/.93,man=()=>add(MAN.map(([u,v])=>[x0+s.mx+u*mh,y0+s.my,v*mh]),'var(--ink)',y0+s.my<=s.sy-12),behind=s.my<s.ty+35;
+const T=12,RT=15;
+if(s.sy>y1)add([[x0-T,y1,0],[x0,y1,0],[x0,y1,H],[xm,y1,R],[x1,y1,H],[x1,y1,0],[x1+T,y1,0],[x1+T,y1,H+RT-.5*T],[xm,y1,R+RT],[x0-T,y1,H+RT-.5*T]],'var(--mute)');
+if(back){const da=x0+s.dr,db=da+90;if(s.sx>da)add(wx(da,y0-T,y0,0,210),'var(--wall)');if(s.sx<db)add(wx(db,y0-T,y0,0,210),'var(--wall)');if(s.e<210)add(fz(210,da,db,y0-T,y0),'var(--wall)');add(wy(y0-T,da,db,0,210),'var(--door)')}
+if(left){const wa=y0+s.wn,wb=wa+100;if(s.sy>wa)add(wy(wa,x0-T,x0,90,210),'var(--wall)');if(s.sy<wb)add(wy(wb,x0-T,x0,90,210),'var(--wall)');if(s.e>90)add(fz(90,x0-T,x0,wa,wb),'var(--wall)');if(s.e<210)add(fz(210,x0-T,x0,wa,wb),'var(--wall)');add(wx(x0-T,wa,wb,90,210),'var(--glass)')}
+const sa=y0+s.shy,sb=sa+100,sz=s.shz,st=sz+70,sx1=x1-35;
+if(s.sy>sb)add(wy(sb,sx1,x1,sz,st),'var(--box)',true,'shelfv');
+if(s.e>st)add(fz(st,sx1,x1,sa,sb),'var(--box)',true,'shelfv');
+if(s.e<sz)add(fz(sz,sx1,x1,sa,sb),'var(--box)',true,'shelfv');
+if(s.sx<sx1){add(wx(sx1,sa,sb,sz,st),'var(--box)',true,'shelfv');add(wx(sx1,sa+6,sb-6,sz+6,st-6),'none',true,'shelfv');add([[sx1,sa+50,sz+6],[sx1,sa+50,st-6]],'none',true,'shelfv')}
+const a=x0+s.tx,b=a+100,c=y0+s.ty,d=c+70,h=75;
+const mh=clamp(s.e,150,180)/.93,man=()=>add(MAN.map(([u,v])=>[x0+s.mx+u*mh,y0+s.my,v*mh]),'var(--ink)',y0+s.my<=s.sy-12),behind=s.my<s.ty+35;
 if(behind)man();
 if(s.sx<a)add(wx(a,c,d,0,h),'var(--box)');
 if(s.sx>b)add(wx(b,c,d,0,h),'var(--box)');
 if(s.sy>d)add(wy(d,a,b,0,h),'var(--box)');
 if(s.e>h)add(fz(h,a,b,c,d),'var(--box)');
 if(!behind)man();
-return F.filter(f=>f.seen||f.fill!='var(--ink)')}
-const d=(q,close)=>'M'+q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+(close?'Z':'');
+return F.filter(f=>f.seen||(f.fill!='var(--ink)'&&f.fill!='var(--mute)'))}
+const dd=(q,close)=>'M'+q.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+(close?'Z':'');
 const line=(x1,y1,x2,y2,c,extra='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" ${extra}/>`;
-const view=s=>faces(s).map(f=>{const c=clip(s,f.pts);return c.length<2?null:{d:d(c.map(p=>proj(s,p)),f.pts.length>2),f}}).filter(Boolean);
-function render(){const s=S,hy=GL-s.e,x0=s.rx,x1=x0+W,y0=s.ry,y1=y0+D;
-let o=`<defs><clipPath id="c"><rect y="540" width="800" height="460"/></clipPath></defs>`;
-const box=(x,y,w,h,f,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${extra}/>`,ink='stroke="var(--ink)" stroke-width="1.2"';
-let tiles='';for(let i=60;i<W;i+=60)tiles+=line(x0+i,y0,x0+i,y1,'var(--soft)','stroke-width=".5"');for(let i=60;i<D;i+=60)tiles+=line(x0,y0+i,x1,y0+i,'var(--soft)','stroke-width=".5"');
-o+=`<g class="drag" data-d="room">${box(x0,y0,W,D,'var(--sheet)')}${tiles}${box(x0-12,y0-12,W+24,12,'var(--ink)')}${box(x0-12,y0,12,D,'var(--ink)')}${box(x1,y0,12,D,'var(--ink)')}<text x="${x0+W/2}" y="${y0+215}" text-anchor="middle">Room</text></g>`;
+const view=s=>faces(s).map(f=>{const c=clip(s,f.pts);return c.length<2?null:{d:dd(c.map(p=>proj(s,p)),f.pts.length>2),f}}).filter(Boolean);
+const box=(x,y,w,h,f,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${extra}/>`;
+const pill=(x,y,w,t,c,tc='#fff')=>`<rect x="${x}" y="${y-13}" width="${w}" height="26" rx="13" fill="${c}"/><text x="${x+w/2}" y="${y+4}" text-anchor="middle" style="fill:${tc};font-weight:600">${t}</text>`;
+const m=v=>(v/100).toFixed(2)+' m';
+function render(){GL=1140+S.vo;const s=S,py=S.po,DT=DV+S.vo,hy=GL-s.e,x0=s.rx,x1=x0+W,xm=x0+W/2,y0=s.ry,y1=y0+D,ink='stroke="var(--ink)" stroke-width="1.2"';
+let o=`<defs><clipPath id="c"><rect y="${DT}" width="800" height="800"/></clipPath></defs>`+box(0,DT,800,800,'var(--view)');
+o+=`<g transform="translate(0 ${py})">`;
+for(let i=100;i<800;i+=100)o+=line(i,0,i,DV,'var(--soft)','stroke-opacity=".18"');
+for(let i=100;i<DV;i+=100)o+=line(0,i,800,i,'var(--soft)','stroke-opacity=".18"');
+let tiles='';for(let i=100;i<W;i+=100)tiles+=line(x0+i,y0,x0+i,y1,'var(--soft)','stroke-width=".6"');for(let i=100;i<D;i+=100)tiles+=line(x0,y0+i,x1,y0+i,'var(--soft)','stroke-width=".6"');
+o+=`<g class="drag" data-d="room">${box(x0,y0,W,D,'var(--floor)','fill-opacity=".55"')}${tiles}${line(xm,y0,xm,y1,'var(--ink)','stroke-width="3" stroke-dasharray="14 6"')}${line(x0-12,y1,x1+12,y1,'var(--ink)','stroke-width="1.5" stroke-dasharray="8 5"')}${box(x0-12,y0-12,W+24,12,'var(--ink)')}${box(x0-12,y0,12,D,'var(--ink)')}${box(x1,y0,12,D,'var(--ink)')}</g>`;
 const tx=x0+s.tx,ty=y0+s.ty,dx=x0+s.dr,wy0=y0+s.wn;
-o+=`<g class="drag" data-d="table"><rect x="${tx}" y="${ty}" width="100" height="70" fill="var(--box)" stroke="var(--ink)"/>${box(tx+5,ty+5,90,60,'none',ink)}<text x="${tx+50}" y="${ty+40}" text-anchor="middle">Table</text></g>`;
-o+=`<g class="drag" data-d="door">${line(dx,y0,dx+70,y0,'transparent','stroke-width="30"')}${box(dx,y0-13,70,14,'var(--sheet)')}${box(dx,y0-12,5,12,'var(--sheet)',ink)}${box(dx+65,y0-12,5,12,'var(--sheet)',ink)}${box(dx+5,y0,4,60,'var(--sheet)',ink)}<path d="M${dx+5} ${y0+60}A60 60 0 0 0 ${dx+65} ${y0}" fill="none" ${ink}/></g>`;
-o+=`<g class="drag" data-d="win">${line(x0,wy0,x0,wy0+100,'transparent','stroke-width="30"')}${box(x0-12,wy0,12,100,'var(--sheet)',ink)}${box(x0-12,wy0,12,5,'none',ink)}${box(x0-12,wy0+95,12,5,'none',ink)}${line(x0-8,wy0+5,x0-8,wy0+95,'var(--ink)')}${line(x0-4,wy0+5,x0-4,wy0+95,'var(--ink)')}</g>`;
-o+=`<g class="drag" data-d="man" transform="translate(${x0+s.mx} ${y0+s.my})"><circle r="24" fill="transparent"/><ellipse rx="20" ry="10" fill="var(--box)" ${ink}/><circle r="9" fill="var(--sheet)" ${ink}/></g>`;
+o+=`<g class="drag" data-d="table">${box(tx,ty,100,70,'var(--box)',ink)}<text x="${tx+50}" y="${ty+40}" text-anchor="middle">Table</text></g>`;
+o+=`<g class="drag" data-d="shelf">${box(x1-35,y0+s.shy,35,100,'transparent',ink+' stroke-dasharray="5 3"')}</g>`;
+o+=`<g class="drag" data-d="door">${line(dx,y0,dx+90,y0,'transparent','stroke-width="30"')}${box(dx,y0-12,90,12.5,'var(--plan)')}${line(dx,y0,dx+90,y0,'var(--ink)','stroke-width="1.5" stroke-dasharray="8 5"')}${line(dx,y0,dx,y0+90,'var(--ink)','stroke-width="3"')}<path d="M${dx} ${y0+90}A90 90 0 0 0 ${dx+90} ${y0}" fill="none" ${ink} stroke-dasharray="4 3"/></g>`;
+o+=`<g class="drag" data-d="win">${line(x0,wy0,x0,wy0+100,'transparent','stroke-width="30"')}${box(x0-12,wy0,12,100,'var(--plan)')}${line(x0-6,wy0,x0-6,wy0+100,'var(--ink)','stroke-width="1.5"')}</g>`;
+o+=`<g class="drag" data-d="man" opacity=".6" transform="translate(${x0+s.mx} ${y0+s.my})"><circle r="26" fill="transparent"/><ellipse rx="20" ry="10" fill="var(--box)" ${ink}/><circle r="9" fill="var(--plan)" ${ink}/></g>`;
 const corners=[[x0,y0],[x1,y0],[x0,y1],[x1,y1]];
 if(major.checked)corners.forEach(([x,y])=>{if(y>s.sy-12)return;const X=proj(s,[x,y,0])[0],far=y<s.p;
-o+=line(s.sx,s.sy,far?x:X,far?y:s.p,'var(--sp)','stroke-opacity=".6"')+`<circle cx="${X}" cy="${s.p}" r="3.5" fill="var(--pp)"/>`+line(X,s.p,X,Math.max(proj(s,[x,y,0])[1],proj(s,[x,y,H])[1]),'var(--pp)','stroke-opacity=".55" stroke-dasharray="4 4"')});
-if(minor.checked){const P=[[0,0],[100,0],[0,70],[100,70]].map(([i,j])=>[x0+s.tx+i,y0+s.ty+j,[0,70]]);
-P.push([x0+s.dr,y0,[0,170]],[x0+s.dr+70,y0,[0,170]],[x0,y0+s.wn,[70,170]],[x0,y0+s.wn+100,[70,170]]);
+o+=line(s.sx,s.sy,far?x:X,far?y:s.p,'var(--sp)','stroke-opacity=".6"')+`<circle cx="${X}" cy="${s.p}" r="3.5" fill="var(--pp)"/>`+line(X,s.p,X,Math.max(proj(s,[x,y,0])[1],proj(s,[x,y,H])[1])-py,'var(--pp)','stroke-opacity=".55" stroke-dasharray="4 4"')});
+if(minor.checked){const P=[[0,0],[100,0],[0,70],[100,70]].map(([i,j])=>[x0+s.tx+i,y0+s.ty+j,[0,75]]);
+P.push([x0+s.dr,y0,[0,210]],[x0+s.dr+90,y0,[0,210]],[x0,y0+s.wn,[90,210]],[x0,y0+s.wn+100,[90,210]],[x1-35,y0+s.shy,[s.shz,s.shz+70]],[x1,y0+s.shy,[s.shz,s.shz+70]],[x1-35,y0+s.shy+100,[s.shz,s.shz+70]],[x1,y0+s.shy+100,[s.shz,s.shz+70]]);
 P.forEach(([x,y,zs])=>{if(y>s.sy-12)return;const X=proj(s,[x,y,0])[0],far=y<s.p;
-o+=line(s.sx,s.sy,far?x:X,far?y:s.p,'var(--sp)','stroke-opacity=".35" stroke-width=".8"')+`<circle cx="${X}" cy="${s.p}" r="2" fill="var(--pp)"/>`+line(X,s.p,X,Math.max(...zs.map(z=>proj(s,[x,y,z])[1])),'var(--pp)','stroke-opacity=".45" stroke-width=".8"')});
-[x0,x1].forEach(x=>o+=`<circle cx="${x}" cy="${s.p}" r="5" fill="var(--pp)"/>`+line(x,s.p,x,GL,'var(--pp)','stroke-width="1.2"'))}
-o+=line(0,540,800,540,'var(--soft)')+`<text x="12" y="24">Plan</text><text x="12" y="564">Perspective</text>`;
+o+=line(s.sx,s.sy,far?x:X,far?y:s.p,'var(--sp)','stroke-opacity=".35" stroke-width=".8"')+`<circle cx="${X}" cy="${s.p}" r="2" fill="var(--pp)"/>`+line(X,s.p,X,Math.max(...zs.map(z=>proj(s,[x,y,z])[1]))-py,'var(--pp)','stroke-opacity=".45" stroke-width=".8"')});
+}
+[x0,x1,xm].forEach(x=>o+=`<circle cx="${x}" cy="${s.p}" r="5" fill="var(--pp)"/>`+line(x,s.p,x,(x==xm?GL-R:x==x0||x==x1?GL-H:GL)-py,'var(--pp)','stroke-width="1.2" stroke-dasharray="6 4"'));
+o+=line(660,470,760,470,'var(--ink)','stroke-width="2"')+`<text x="710" y="488" text-anchor="middle">1 m</text></g>`+line(0,DT,800,DT,'var(--soft)')+`<g class="drag" data-d="gp">${pill(10,26+py,84,'Plan ↕','var(--ink)','var(--bg)')}</g><g class="drag" data-d="gv">${pill(10,DT+28,124,'Perspective ↕','var(--ink)','var(--bg)')}</g>`;
 o+=`<g clip-path="url(#c)">`;
-view(s).forEach(({d,f})=>o+=`<path d="${d}" fill="${f.seen?f.fill:'none'}" fill-opacity=".85" stroke="${f.seen?'var(--ink)':'var(--soft)'}" stroke-width="${f.fill=='none'?.6:1.6}" ${f.seen?'':'stroke-dasharray="3 6"'}/>`);
-if(major.checked)corners.forEach(([x,y])=>[0,H].forEach(z=>{if(y<=s.sy-12){const q=proj(s,[x,y,z]);o+=line(s.sx,hy,q[0],q[1],'var(--hl)','stroke-opacity=".7" stroke-dasharray="2 4"')}}));
+view(s).forEach(({d,f})=>o+=`<path d="${d}" fill="${f.seen?f.fill:'none'}" fill-opacity="${f.fill=='var(--ink)'?1:.92}" ${f.fill=='var(--ink)'?'opacity=".6"':''} stroke="${f.seen?'var(--ink)':'var(--soft)'}" stroke-width="${f.fill=='none'?.6:1.5}" stroke-linejoin="round" ${f.seen?'':'stroke-dasharray="3 6"'} ${f.tag?`class="drag" data-d="${f.tag}"`:''}/>`);
+if(major.checked){[...corners.map(c=>[...c,[0,H]]),[xm,y0,[R]],[xm,y1,[R]]].forEach(([x,y,zs])=>{if(y<=s.sy-12)zs.forEach(z=>{const q=proj(s,[x,y,z]);o+=line(s.sx,hy,q[0],q[1],'var(--hl)','stroke-opacity=".7" stroke-dasharray="2 4"')})})}
+o+=`<path d="M${x0} ${GL}H${x1}V${GL-H}L${xm} ${GL-R}L${x0} ${GL-H}Z" fill="none" stroke="var(--pp)" stroke-width="2" stroke-dasharray="9 5"/><text x="${xm}" y="${GL-R-8}" text-anchor="middle" style="fill:var(--pp)">Real scale at PP</text>`;if(minor.checked){
+[90,210,300,400].forEach(z=>{o+=line(x0,GL-z,x0+14,GL-z,'var(--pp)','stroke-width="2"')+`<text x="${x0+18}" y="${GL-z+4}">${z/100}</text>`;if(z<300){const q=proj(s,[x0,Math.min(y0+s.wn,s.sy-12),z]);o+=line(x0,GL-z,q[0],q[1],'var(--pp)','stroke-dasharray="2 3"')}})}
 if(pin)view(pin).forEach(({d,f})=>{if(f.seen&&f.fill!='none')o+=`<path d="${d}" fill="none" stroke="var(--sp)" stroke-width="1.5" stroke-dasharray="8 4"/>`});
-if(minor.checked){o+=`<rect x="${x0}" y="${GL-H}" width="${W}" height="${H}" fill="none" stroke="var(--pp)" stroke-width="2.5" ${s.p<y0||s.p>y1?'stroke-dasharray="9 5"':''}/><text x="${x0+W/2}" y="${GL-H-7}" text-anchor="middle" style="fill:var(--pp)">Section at PP (same scale as plan)</text>`;
-[70,170].forEach(z=>{const q=proj(s,[x0,Math.min(y0+s.wn,s.sy-12),z]);o+=line(x0,GL-z,q[0],q[1],'var(--pp)','stroke-dasharray="2 3"')+line(x0-8,GL-z,x0+8,GL-z,'var(--pp)','stroke-width="2"')+`<text x="${x0-12}" y="${GL-z+4}" text-anchor="end">${z}</text>`})}
-o+=`</g>`+line(0,GL,800,GL,'var(--soft)')+`<text x="788" y="${GL+18}" text-anchor="end">GL</text>`;
-o+=`<g class="drag" data-d="hl">${line(0,hy,800,hy,'transparent','stroke-width="30"')}${line(0,hy,800,hy,'var(--hl)','stroke-width="2"')}<text x="788" y="${hy-7}" text-anchor="end">HL (drag)</text><circle cx="${s.sx}" cy="${hy}" r="6" fill="var(--hl)"/><text x="${s.sx+10}" y="${hy-7}">VP</text></g>`;
-o+=`<g class="drag" data-d="pp">${line(0,s.p,800,s.p,'transparent','stroke-width="28"')}${line(0,s.p,800,s.p,'var(--pp)','stroke-width="2.5"')}<rect x="712" y="${s.p-13}" width="80" height="26" rx="4" fill="var(--pp)"/><text x="752" y="${s.p+5}" text-anchor="middle" style="fill:var(--sheet)">PP ↕</text></g>`;
-if(pin)o+=`<circle cx="${pin.sx}" cy="${pin.sy}" r="10" fill="none" stroke="var(--sp)" stroke-dasharray="3 3"/>`+line(0,pin.p,800,pin.p,'var(--sp)','stroke-dasharray="8 6"')+`<rect x="${pin.rx}" y="${pin.ry}" width="${W}" height="${D}" fill="none" stroke="var(--sp)" stroke-dasharray="8 6"/>`;
-o+=`<g class="drag" data-d="sp"><circle cx="${s.sx}" cy="${s.sy}" r="24" fill="transparent"/><circle cx="${s.sx}" cy="${s.sy}" r="10" fill="var(--sp)"/><text x="${s.sx+16}" y="${s.sy+5}">SP (drag)</text></g>`;
-svg.innerHTML=o;
-document.getElementById('info').textContent=`SP to PP: ${Math.round(s.sy-s.p)}. SP to back wall: ${Math.round(s.sy-s.ry)}. Eye height: ${Math.round(s.e)} (room height ${H}).`+(pin?' Red dashed lines show the pinned view.':'')}
+o+=`</g>`+line(0,GL,800,GL,'var(--soft)')+`<text x="788" y="${GL+20}" text-anchor="end">ground line</text>`;
+o+=`<g class="drag" data-d="hl">${line(0,hy,800,hy,'transparent','stroke-width="30"')}${line(0,hy,800,hy,'var(--hl)','stroke-width="2"')}${pill(724,hy,64,'HL','var(--hl)')}<circle cx="${s.sx}" cy="${hy}" r="6" fill="var(--hl)"/></g>`;
+o+=`<g transform="translate(0 ${py})">`;
+o+=`<g class="drag" data-d="pp">${line(0,s.p,800,s.p,'transparent','stroke-width="28"')}${line(0,s.p,800,s.p,'var(--pp)','stroke-width="2.5"')}${pill(724,s.p,64,'PP','var(--pp)')}</g>`;
+if(pin)o+=`<circle cx="${pin.sx}" cy="${pin.sy}" r="11" fill="none" stroke="var(--sp)" stroke-dasharray="3 3"/>`+line(0,pin.p,800,pin.p,'var(--sp)','stroke-dasharray="8 6"')+`<rect x="${pin.rx}" y="${pin.ry}" width="${W}" height="${D}" fill="none" stroke="var(--sp)" stroke-dasharray="8 6"/>`;
+o+=`<g class="drag" data-d="sp"><circle cx="${s.sx}" cy="${s.sy}" r="26" fill="transparent"/><circle cx="${s.sx}" cy="${s.sy}" r="11" fill="var(--sp)"/><circle cx="${s.sx}" cy="${s.sy}" r="3.5" fill="#fff"/>${pill(s.sx+18,s.sy,40,'SP','var(--sp)')}</g>`;
+o+='</g>';svg.innerHTML=o;
+const k=(s.sy-s.p)/(s.sy-s.ry);
+r1.textContent=m(s.sy-s.p);r2.textContent=m(s.sy-s.ry);r3.textContent=m(s.e);r4.textContent=Math.round(k*100)+'%';
+note.textContent=!pin?'Pin a view, then change one thing at a time to compare.':(pin.sy==S.sy&&pin.sx==S.sx&&pin.rx==S.rx&&pin.ry==S.ry&&pin.e==S.e&&pin.p!=S.p)?'Only the PP moved: the picture changes size but keeps its shape.':pin.sy!=S.sy?'The SP distance changed, so depth and shape change.':(pin.sx!=S.sx||pin.rx!=S.rx)?'Sideways shift: you now see more of one side wall.':'Keep changing one thing at a time to see its effect.'}
 const pt=ev=>{const q=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]};
-svg.onpointerdown=ev=>{const g=ev.target.closest('[data-d]');if(!g)return;drag=g.dataset.d;last=pt(ev);svg.setPointerCapture(ev.pointerId)};
-svg.onpointermove=ev=>{if(!drag)return;const q=pt(ev),dx=q[0]-last[0],dy=q[1]-last[1];last=q;const s=S;
-if(drag=='sp'){s.sx=clamp(s.sx+dx,20,780);s.sy=clamp(s.sy+dy,s.p+40,985)}
-if(drag=='pp')s.p=clamp(s.p+dy,30,Math.min(525,s.sy-40));
+const ptrs=new Map();let vb={x:0,y:0,w:800,h:1300},pinch0=null,g0,c0,lastC;
+const setVb=()=>svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+function zoom(f,cx,cy){const nw=clamp(vb.w*f,100,1600),r=nw/vb.w;vb.x=cx-(cx-vb.x)*r;vb.y=cy-(cy-vb.y)*r;vb.w=nw;vb.h=nw*1300/800;setVb()}
+const zc=f=>zoom(f,vb.x+vb.w/2,vb.y+vb.h/2);
+const wp=q=>{const k=(q[0]-S.sx)/(S.rx+W-S.sx);return k>.02?{y:S.sy-(S.sy-S.p)/k,z:S.e-(q[1]-(GL-S.e))/k}:null};
+svg.addEventListener('wheel',ev=>{ev.preventDefault();const q=pt(ev);zoom(Math.exp(ev.deltaY*.0015),q[0],q[1])},{passive:false});
+svg.onpointerdown=ev=>{ptrs.set(ev.pointerId,[ev.clientX,ev.clientY]);svg.setPointerCapture(ev.pointerId);if(ptrs.size==2){drag=null;pinch0=null;return}const g=ev.target.closest('[data-d]');drag=g?g.dataset.d:'pan';last=pt(ev);lastC=[ev.clientX,ev.clientY];if(drag=='shelfv'){g0=wp(last);c0={y:S.shy,z:S.shz}}};
+svg.onpointermove=ev=>{if(ptrs.has(ev.pointerId))ptrs.set(ev.pointerId,[ev.clientX,ev.clientY]);
+if(ptrs.size==2){const[a,b]=[...ptrs.values()],dist=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0){const mid=new DOMPoint((a[0]+b[0])/2,(a[1]+b[1])/2).matrixTransform(svg.getScreenCTM().inverse());zoom(pinch0/dist,mid.x,mid.y)}pinch0=dist;return}
+if(!drag)return;
+if(drag=='pan'){const f=vb.w/svg.clientWidth;vb.x-=(ev.clientX-lastC[0])*f;vb.y-=(ev.clientY-lastC[1])*f;lastC=[ev.clientX,ev.clientY];setVb();return}
+const q=pt(ev),dx=q[0]-last[0],dy=q[1]-last[1];last=q;const s=S;
+if(drag=='shelfv'){const w=wp(q);if(w&&g0){s.shy=clamp(c0.y+w.y-g0.y,0,D-100);s.shz=clamp(c0.z+w.z-g0.z,90,H-75)}}
+if(drag=='shelf')s.shy=clamp(s.shy+dy,0,D-100);
+if(drag=='gp')s.po=clamp(s.po+dy,-400,400);
+if(drag=='gv')s.vo=clamp(s.vo+dy,-460,400);
+if(drag=='sp'){s.sx=clamp(s.sx+dx,20,780);s.sy=clamp(s.sy+dy,s.p+40,1290)}
+if(drag=='pp')s.p=clamp(s.p+dy,30,Math.min(490,s.sy-40));
 if(drag=='table'){s.tx=clamp(s.tx+dx,0,W-100);s.ty=clamp(s.ty+dy,0,D-70)}
-if(drag=='door')s.dr=clamp(s.dr+dx,0,W-70);
+if(drag=='door')s.dr=clamp(s.dr+dx,0,W-90);
 if(drag=='win')s.wn=clamp(s.wn+dy,0,D-100);
 if(drag=='man'){s.mx=clamp(s.mx+dx,20,W-20);s.my=clamp(s.my+dy,12,D-10)}
-if(drag=='room'){s.rx=clamp(s.rx+dx,14,426);s.ry=clamp(s.ry+dy,30,270)}
-if(drag=='hl')s.e=clamp(s.e-dy,20,330);
+if(drag=='room'){s.rx=clamp(s.rx+dx,14,386);s.ry=clamp(s.ry+dy,20,200)}
+if(drag=='hl')s.e=clamp(s.e-dy,20,470);
 render()};
-svg.onpointerup=svg.onpointercancel=()=>drag=null;
-major.onchange=minor.onchange=render;
-document.getElementById('pin').onclick=()=>{pin={...S};render()};
+svg.onpointerup=svg.onpointercancel=ev=>{ptrs.delete(ev.pointerId);pinch0=null;drag=null};
+[['bmaj',major],['bmin',minor]].forEach(([id,o])=>document.getElementById(id).onclick=e=>{o.checked=!o.checked;e.currentTarget.setAttribute('aria-pressed',o.checked);render()});
+pin_=document.getElementById('pin');pin_.onclick=()=>{pin={...S};render()};
 document.getElementById('clear').onclick=()=>{pin=null;render()};
 document.getElementById('reset').onclick=()=>{S={...start};pin=null;render()};
+const wrap=document.querySelector('.wrap'),shw=document.getElementById('show');
+document.getElementById('hide').onclick=()=>{wrap.classList.add('collapsed');shw.hidden=false;shw.focus()};
+shw.onclick=()=>{wrap.classList.remove('collapsed');shw.hidden=true;document.getElementById('hide').focus()};
+document.getElementById('zi').onclick=()=>zc(1/1.25);
+document.getElementById('zo').onclick=()=>zc(1.25);
+document.getElementById('zr').onclick=()=>{vb={x:0,y:0,w:800,h:1300};setVb()};
 render();
 </script>
 </body>
